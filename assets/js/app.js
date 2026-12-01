@@ -8,7 +8,7 @@ import {
   THEMES, QUESTIONS, drawThree, getCard, buildCardReadings, buildReflection,
   buildFinal, summaryText, formatDate
 } from './engine.js';
-import { isAIEnabled, generateWithAI } from './openai-adapter.js';
+import { probeAI, generateWithAI } from './openai-adapter.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -333,32 +333,64 @@ function inferScale(text) {
 }
 
 /* ---------------- step 4 ---------------- */
+/* AI 프록시가 없거나 응답이 실패하면 조용히 로컬 78장 엔진 리딩을 쓴다. */
+let finishing = false;
+
 async function finishReading() {
-  state.createdAt = state.createdAt || Date.now();
-  const final = buildFinal(state);
+  if (finishing) return;
+  finishing = true;
 
-  if (isAIEnabled()) {
-    $('#s3-hint').textContent = 'AI 상담사의 문장을 정리하고 있습니다…';
-    const ai = await generateWithAI({
-      theme: state.theme,
-      concern: state.concern,
-      cards: buildCardReadings(state),
-      answers: state.answers.map(a => ({ question: a.question, answer: a.label })),
-      final
-    });
-    if (ai) mergeAI(final, ai);
+  const btn = $('#to-step-4');
+  const btnLabel = btn.textContent;
+  const hint = $('#s3-hint');
+
+  try {
+    state.createdAt = state.createdAt || Date.now();
+    const final = buildFinal(state);
+    let aiInfo = { source: 'local', model: null };
+
+    const probe = await probeAI();
+    if (probe.available && probe.configured) {
+      btn.disabled = true;
+      btn.textContent = 'AI 리딩 받는 중…';
+      hint.textContent = 'AI 상담사의 문장을 정리하고 있습니다…';
+
+      const ai = await generateWithAI({
+        theme: state.theme,
+        concern: state.concern,
+        cards: buildCardReadings(state),
+        answers: state.answers.map(a => ({ question: a.question, answer: a.label })),
+        final
+      });
+
+      if (ai) {
+        mergeAI(final, ai.reading);
+        aiInfo = { source: 'ai', model: ai.model };
+      } else {
+        hint.textContent = 'AI 응답이 지연되어 78장 카드 엔진 리딩으로 보여드립니다.';
+      }
+    }
+
+    final.aiSource = aiInfo.source;
+    final.aiModel = aiInfo.model;
+    state.final = final;
+    state.fromHistory = false;
+    goStep(4);
+    renderFinal(final);
+    saveRecord();
+    if (aiInfo.source === 'ai') toast('AI 상담사의 리딩이 도착했습니다');
+  } finally {
+    finishing = false;
+    btn.disabled = false;
+    btn.textContent = btnLabel;
   }
-
-  state.final = final;
-  state.fromHistory = false;
-  goStep(4);
-  renderFinal(final);
-  saveRecord();
 }
 
 function mergeAI(final, ai) {
   if (Array.isArray(ai.overview) && ai.overview.length) final.paragraphs = ai.overview;
   if (typeof ai.pull === 'string' && ai.pull.trim()) final.pull = ai.pull.trim();
+  if (typeof ai.headline === 'string' && ai.headline.trim()) final.headline = ai.headline.trim();
+  if (typeof ai.oneLine === 'string' && ai.oneLine.trim()) final.oneLine = ai.oneLine.trim();
   if (ai.perspectives) {
     for (const k of ['love', 'work', 'mind']) {
       const p = ai.perspectives[k];
@@ -373,7 +405,21 @@ function mergeAI(final, ai) {
   }
 }
 
+function renderAIStatus(final) {
+  const el = $('#ai-badge');
+  if (!el) return;
+  const isAI = final.aiSource === 'ai';
+  el.hidden = false;
+  el.classList.toggle('is-ai', isAI);
+  el.classList.toggle('is-local', !isAI);
+  el.textContent = isAI ? '✨ AI 상담사 실시간 리딩' : '78장 카드 엔진 리딩';
+  el.title = isAI
+    ? `OpenAI ${final.aiModel || 'AI'} 응답으로 생성한 리딩입니다.`
+    : 'AI 프록시가 연결되지 않아 로컬 78장 엔진으로 읽었습니다.';
+}
+
 function renderFinal(final) {
+  renderAIStatus(final);
   $('#final-meta').innerHTML = `${esc(final.themeKo)} 상담 · ${esc(formatDate(final.createdAt))}` +
     (final.concern ? `<br /><span class="final-q">“${esc(final.concern)}”</span>` : '');
   $('#s4-title').textContent = final.headline;

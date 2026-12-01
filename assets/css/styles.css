@@ -231,6 +231,20 @@ main{position:relative;z-index:1}
 .panel-head h2{font-size:clamp(22px,3.4vw,30px);color:var(--cream);letter-spacing:-.01em}
 .panel-sub{color:var(--muted);font-size:13.5px;line-height:1.85;margin-top:12px}
 
+/* AI 리딩 출처 배지 — 실제 AI 응답일 때만 금빛으로 켜진다 */
+.ai-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:var(--sans);font-size:11px;letter-spacing:.05em;line-height:1.4;
+  padding:6px 13px;border-radius:99px;margin:0 0 13px;border:1px solid transparent;
+}
+.ai-badge.is-ai{
+  color:#241539;font-weight:500;
+  background:linear-gradient(100deg,var(--gold-bright),var(--gold) 58%,#e8c78a);
+  border-color:rgba(240,212,154,.75);
+  box-shadow:0 12px 34px -18px rgba(240,212,154,.95);
+}
+.ai-badge.is-local{color:var(--muted-2);border-color:var(--line-soft);background:rgba(246,236,220,.02)}
+
 /* step 1 */
 .theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:28px}
 .theme-card{
@@ -536,6 +550,43 @@ textarea::placeholder,input::placeholder{color:rgba(246,236,220,.3)}
 .site-footer p{font-size:12px;color:var(--muted-2)}
 .footer-note{max-width:520px;margin:14px auto 0;font-family:var(--sans);font-size:10.5px;line-height:1.8;color:rgba(246,236,220,.3)}
 
+/* 상담 후 독서 안내 — 레인보우북스 */
+.aftercare{
+  position:relative;margin:0 0 44px;padding:clamp(22px,3.4vw,32px);
+  border:1px solid rgba(217,185,119,.18);border-radius:4px;overflow:hidden;
+  background:
+    radial-gradient(520px 240px at 94% 0%, rgba(217,185,119,.1), transparent 62%),
+    linear-gradient(150deg, rgba(35,21,57,.55), rgba(13,7,24,.32));
+}
+.aftercare::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--gold),transparent 72%);opacity:.5}
+.aftercare-eyebrow{font-family:var(--display);font-size:10.5px;letter-spacing:.34em;color:var(--gold-deep);margin:0 0 8px}
+.aftercare h3{font-size:18px;color:var(--cream);margin-bottom:10px}
+.aftercare-lead{font-size:13px;line-height:1.9;color:var(--muted);margin-bottom:18px;max-width:58ch}
+.aftercare-lead em{font-style:normal;color:var(--gold-bright)}
+.aftercare-lead strong{font-weight:400;color:rgba(246,236,220,.92)}
+.aftercare-links{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px}
+.aftercare-book{
+  flex:1 1 260px;display:flex;flex-direction:column;gap:3px;text-decoration:none;
+  padding:14px 16px;border:1px solid rgba(217,185,119,.3);border-radius:3px;
+  background:rgba(13,7,24,.5);transition:border-color .2s, background .2s, transform .2s;
+}
+.aftercare-book:hover{border-color:var(--gold);background:rgba(217,185,119,.08);transform:translateY(-1px)}
+.aftercare-book-label{font-family:var(--sans);font-size:9.5px;letter-spacing:.22em;color:var(--gold-deep)}
+.aftercare-book-title{font-family:var(--serif);font-size:15px;color:var(--gold-bright);line-height:1.4}
+.aftercare-book-meta{font-family:var(--sans);font-size:10.5px;color:var(--muted-2)}
+.aftercare-store{
+  display:inline-flex;align-items:center;gap:7px;align-self:center;
+  font-family:var(--sans);font-size:12px;color:var(--muted);text-decoration:none;
+  padding:12px 16px;border:1px solid var(--line);border-radius:2px;transition:.2s;
+}
+.aftercare-store:hover{color:var(--gold-bright);border-color:rgba(217,185,119,.45);background:rgba(217,185,119,.06)}
+.aftercare-note{font-family:var(--sans);font-size:10.5px;color:var(--muted-2);margin:14px 0 0}
+.aftercare-note a{color:var(--gold-deep);text-decoration:none;border-bottom:1px solid rgba(217,185,119,.25)}
+.aftercare-note a:hover{color:var(--gold-bright)}
+.footer-books{font-family:var(--sans);font-size:11px;color:var(--muted-2);margin-top:10px;line-height:1.9}
+.site-footer .footer-books a{color:var(--gold-deep);text-decoration:none}
+.site-footer .footer-books a:hover{color:var(--gold-bright)}
+
 /* =========================================================
    RESPONSIVE
    ========================================================= */
@@ -618,6 +669,13 @@ textarea::placeholder,input::placeholder{color:rgba(246,236,220,.3)}
   .lens-head h3,.actions h3,.summary h3{font-size:17px}
   .lens-tabs button{font-size:12px;padding:11px 4px}
   .summary-card .sc-title{font-size:20px}
+  .aftercare{padding:20px 18px;margin-bottom:36px}
+  .aftercare h3{font-size:16.5px}
+  .aftercare-lead{font-size:12.5px;line-height:1.85}
+  .aftercare-links{flex-direction:column}
+  .aftercare-book{flex:1 1 auto}
+  .aftercare-store{align-self:flex-start}
+  .footer-books{font-size:10.5px}
   .history-drawer{width:100vw;padding:18px 16px 26px}
   .site-footer{padding:36px 18px 44px}
 }

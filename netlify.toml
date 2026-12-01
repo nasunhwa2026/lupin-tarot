@@ -1,0 +1,31 @@
+# LUPIN TAROT — Netlify 설정
+# 정적 사이트는 저장소 루트를 그대로 배포하고, AI 상담은 Functions 가 맡는다.
+
+[build]
+  publish = "."
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# 짧은 주소 — 프론트엔드는 /.netlify/functions/tarot 를 쓰지만 /api/tarot 도 열어 둔다.
+[[redirects]]
+  from = "/api/tarot"
+  to = "/.netlify/functions/tarot"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "geolocation=(), microphone=(), camera=()"
+
+[[headers]]
+  for = "/.netlify/functions/tarot"
+  [headers.values]
+    Cache-Control = "no-store"
