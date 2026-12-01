@@ -37,9 +37,10 @@ lupin-tarot/
 │       ├── engine.js           # 셔플·리딩·질문·종합 엔진
 │       ├── openai-adapter.js   # AI 전환 어댑터 (기본 비활성)
 │       └── app.js              # 화면 흐름·저장소
-├── preview_pc.png
-├── preview_mobile.png
-└── preview_reading.png
+├── preview_pc.png               # PC 1440px · 카드 선택 화면
+├── preview_reading.png          # PC 1440px · 종합 리딩
+├── preview_mobile.png           # 모바일 390px · 카드 선택
+└── preview_mobile_reading.png   # 모바일 390px · 종합 리딩
 ```
 
 ## 로컬에서 실행
@@ -89,6 +90,6 @@ export const AI_CONFIG = {
 
 ## 테스트
 
-Playwright + Chromium으로 PC(1440×900)·모바일(390×844)에서
+Playwright + Chromium으로 PC(1440×1200)·모바일(390×844)에서
 `1단계 → 셔플 → 3장 선택 → 후속 질문 3개 → 종합 리딩 → 기록 저장/다시 보기` 흐름을 클릭 테스트합니다.
 스크린샷: `preview_pc.png`, `preview_mobile.png`, `preview_reading.png`.
