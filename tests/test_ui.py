@@ -163,7 +163,6 @@ def main():
         check("콘솔/페이지 에러 없음", not errors, "; ".join(errors[:3]))
         page.evaluate("window.scrollTo(0, 0)")
         page.wait_for_timeout(2800)  # 토스트가 사라진 뒤 캡처
-        page.screenshot(path=str(ROOT / "preview_reading.png"), full_page=True)
         page.screenshot(path=str(ROOT / "preview_ai_reading.png"), full_page=True)
         ctx.close()
 

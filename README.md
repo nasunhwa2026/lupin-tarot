@@ -44,10 +44,10 @@ lupin-tarot/
 │       └── app.js              # 화면 흐름·저장소
 ├── tests/                      # Playwright + 프록시 목 서버 검증 스크립트
 ├── preview_pc.png               # PC 1440px · 카드 선택 화면
-├── preview_reading.png          # PC 1440px · 종합 리딩
+├── preview_reading.png          # PC · 종합 리딩 (78장 엔진 폴백)
 ├── preview_mobile.png           # 모바일 390px · 카드 선택
 ├── preview_mobile_reading.png   # 모바일 390px · 종합 리딩
-└── preview_ai_reading.png       # AI 배지가 켜진 종합 리딩 (모킹 응답)
+└── preview_ai_reading.png       # PC · AI 배지가 켜진 종합 리딩 (모킹 응답)
 ```
 
 ## 로컬에서 실행
