@@ -55,6 +55,7 @@ check("AI_CONFIG.endpoint 가 Netlify 함수", "endpoint: '/.netlify/functions/t
 check("AI 기본 활성(자동 폴백)", re.search(r"enabled:\s*true", ADAPTER) is not None)
 check("어댑터에 apiKey 하드코딩 없음", not re.search(r"apiKey:\s*'[^']+'", ADAPTER))
 check("실패 시 null 폴백", "return null" in ADAPTER and "normalizeReading" in ADAPTER)
+check("정적 호스트 가드(github.io)", "github\\.io" in ADAPTER and "onStaticHost" in ADAPTER)
 
 check("netlify 함수 디렉터리", "directory = \"netlify/functions\"" in TOML)
 check("/api/tarot 리다이렉트", 'from = "/api/tarot"' in TOML and "status = 200" in TOML)

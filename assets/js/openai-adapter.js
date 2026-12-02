@@ -163,10 +163,27 @@ function safeParse(text) {
 /* ---------------- 프록시 상태 확인 ---------------- */
 let probePromise = null;
 
+/* GitHub Pages 같은 정적 호스팅에서는 상대 경로 함수가 없는 게 뻔하다.
+   그때는 프로브도 시도하지 않아 브라우저 콘솔에 404 찌꺼기를 남기지 않는다.
+   (Netlify 주소를 절대 URL로 넣으면 이 가드는 자동으로 풀린다.) */
+const STATIC_HOST_RE = [/\.github\.io$/i, /\.gitlab\.io$/i, /\.pages\.dev$/i, /\.vercel\.app$/i];
+
+function isRelativeEndpoint() {
+  return !/^https?:\/\//i.test(resolveUrl());
+}
+
+function onStaticHost() {
+  if (typeof location === 'undefined' || !location.hostname) return false;
+  return STATIC_HOST_RE.some(re => re.test(location.hostname));
+}
+
 /* 프록시가 살아 있고 키가 설정됐는지 한 번만 확인해 캐시한다.
-   GitHub Pages 처럼 함수가 없는 곳에서는 빠르게 unavailable 로 끝난다. */
+   GitHub Pages 처럼 함수가 없는 곳에서는 요청 없이 바로 unavailable 로 끝난다. */
 export function probeAI(force = false) {
   if (!isAIEnabled()) return Promise.resolve({ available: false, configured: false, reason: 'disabled' });
+  if (isRelativeEndpoint() && onStaticHost()) {
+    return Promise.resolve({ available: false, configured: false, reason: 'static host' });
+  }
   if (!force && probePromise) return probePromise;
 
   probePromise = (async () => {

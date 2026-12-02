@@ -227,6 +227,24 @@ def main():
 
         browser.close()
 
+        # ---------- 5) GitHub Pages와 같은 정적 호스트 — 함수 요청 자체를 안 한다 ----------
+        print("\n[5] github.io 호스트 시뮬레이션 · 프로브 미호출")
+        base = servers["ai"][1]  # 프록시가 '설정됨'인 서버를 붙여도 정적 호스트면 시도하지 않아야 한다
+        port = base.rsplit(":", 1)[1]
+        browser = p.chromium.launch(args=["--host-resolver-rules=MAP lupin-pages.github.io 127.0.0.1"])
+        ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+        page = ctx.new_page()
+        errors = collect_errors(page)
+        hits = []
+        page.on("request", lambda r: hits.append(r.url) if "netlify/functions" in r.url or "/api/tarot" in r.url else None)
+        run_consult(page, f"http://lupin-pages.github.io:{port}", "love")
+        check("정적 호스트에서 함수 요청 없음", not hits, str(hits))
+        check("정적 호스트 로컬 배지", "78장 카드 엔진 리딩" == page.locator("#ai-badge").inner_text().strip())
+        check("정적 호스트 콘솔 에러 없음", not errors, "; ".join(errors[:3]))
+        check("정적 호스트 배너", page.locator("section.aftercare").is_visible())
+        ctx.close()
+        browser.close()
+
     ok = sum(1 for r in results if r[0])
     print(f"\n=== {ok}/{len(results)} 통과 ===")
     for passed, name, detail in results:
